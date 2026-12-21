@@ -6,9 +6,6 @@
   <title>台灣小吃圖鑑 × AI 美食推薦官</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet 地圖 CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     body {
@@ -16,7 +13,6 @@
       background-color: #faf7f2;
       color: #292524;
     }
-    #map { height: 380px; width: 100%; border-radius: 1rem; z-index: 1; }
     .chip-active { background-color: #ea580c; color: #fff; }
   </style>
 </head>
@@ -31,8 +27,8 @@
           台灣小吃圖鑑 <span class="text-orange-600">× AI 推薦官</span>
         </h1>
       </div>
-      <a href="#map-section" class="text-sm font-medium text-orange-700 hover:text-orange-500 transition">
-        查看美食地圖 →
+      <a href="#catalog-section" class="text-sm font-medium text-orange-700 hover:text-orange-500 transition">
+        瀏覽小吃圖鑑 →
       </a>
     </div>
   </header>
@@ -112,11 +108,11 @@
     </section>
 
     <!-- 小吃圖鑑瀏覽區 -->
-    <section>
+    <section id="catalog-section">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <h2 class="text-2xl font-black text-stone-800">經典小吃圖鑑</h2>
-          <p class="text-sm text-stone-500 mt-1">收錄 8 道台灣代表性小吃，點擊篩選或查看地圖位置</p>
+          <p class="text-sm text-stone-500 mt-1">收錄 8 道台灣代表性小吃，點擊篩選或一鍵開啟 Google Maps 搜尋附近店家</p>
         </div>
         <div class="flex flex-wrap gap-2" id="filterBar">
           <button data-cat="全部" class="chip-active px-4 py-1.5 rounded-full text-xs font-bold border border-orange-200 transition">全部</button>
@@ -131,15 +127,6 @@
       </div>
     </section>
 
-    <!-- 互動地圖區 -->
-    <section id="map-section" class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm">
-      <div class="mb-4">
-        <h2 class="text-xl font-black text-stone-800">🗺️ 台灣小吃代表發源地地圖</h2>
-        <p class="text-sm text-stone-500 mt-1">點擊上方小吃卡片的「在地圖查看」，畫面會自動定位到該城市標點。</p>
-      </div>
-      <div id="map"></div>
-    </section>
-
   </main>
 
   <footer class="bg-stone-900 text-stone-400 text-xs py-6 text-center mt-12">
@@ -147,7 +134,7 @@
   </footer>
 
   <script>
-    // 1. 台灣小吃資料庫（可同時作為圖鑑內容與 AI 推薦 Grounding 資料）
+    // 1. 台灣小吃資料庫
     const snacks = [
       {
         id: 1,
@@ -156,8 +143,6 @@
         category: "熱食鹹食",
         price: 45,
         city: "台北",
-        lat: 25.0330,
-        lng: 121.5654,
         tags: ["平價", "鹹香", "飽足", "熱食", "經典"],
         moods: ["餓", "月底", "省錢", "下雨", "冷", "家常", "鹹"],
         desc: "肥瘦相間的豬肉丁慢火熬煮，淋在熱騰騰白飯上，鹹甜膠質黏嘴，是台灣最具代表性的國民美食。"
@@ -169,8 +154,6 @@
         category: "甜品飲料",
         price: 65,
         city: "台中",
-        lat: 24.1477,
-        lng: 120.6736,
         tags: ["療癒", "甜食", "嚼勁", "飲料", "冰涼"],
         moods: ["甜", "心情不好", "吵架", "壓力", "下午茶", "療癒", "熱", "開心"],
         desc: "香濃奶茶搭配 Q 彈黑糖珍珠，喝一口就能帶來滿滿幸福感，紅遍全球的台灣之光。"
@@ -182,8 +165,6 @@
         category: "經典夜市",
         price: 65,
         city: "新北深坑",
-        lat: 25.0014,
-        lng: 121.6152,
         tags: ["酥脆", "重口味", "夜市", "挑戰", "泡菜"],
         moods: ["外國", "挑戰", "夜市", "重口味", "炸", "台味", "宵夜", "鹹"],
         desc: "外皮炸得金黃酥脆、內裡軟嫩多汁，配上酸甜爽脆的台式泡菜，聞起來臭吃起來超香。"
@@ -195,8 +176,6 @@
         category: "熱食鹹食",
         price: 70,
         city: "台北萬華",
-        lat: 25.0375,
-        lng: 121.4999,
         tags: ["熱湯", "鮮味", "暖胃", "滑順", "醋香"],
         moods: ["下雨", "冷", "暖胃", "湯", "熱", "平價", "簡單", "鹹"],
         desc: "柴魚湯頭勾芡紅麵線，放上飽滿鮮蚵與滷大腸，淋點烏醋與香菜，冷天吃一碗超暖心。"
@@ -208,8 +187,6 @@
         category: "甜品飲料",
         price: 150,
         city: "台南玉井",
-        lat: 23.1249,
-        lng: 120.4614,
         tags: ["消暑", "水果", "甜品", "分享", "清爽"],
         moods: ["熱", "夏天", "甜", "心情不好", "療癒", "水果", "冰", "聚會"],
         desc: "鋪滿新鮮愛文芒果塊的綿密雪花冰，淋上煉乳與芒果醬，酸甜滋味瞬間趕走煩躁與暑氣。"
@@ -221,8 +198,6 @@
         category: "經典夜市",
         price: 100,
         city: "高雄",
-        lat: 22.6273,
-        lng: 120.3014,
         tags: ["邪惡", "宵夜", "香脆", "蒜香", "九層塔"],
         moods: ["宵夜", "吵架", "壓力", "炸", "鹹", "夜市", "聚會", "邪惡", "爽"],
         desc: "醃製入味的無骨雞塊高溫油炸，起鍋撒上胡椒鹽、蒜末與九層塔，香氣逼人、罪惡感滿點。"
@@ -234,8 +209,6 @@
         category: "經典夜市",
         price: 60,
         city: "台北饒河",
-        lat: 25.0509,
-        lng: 121.5772,
         tags: ["烤物", "爆汁", "辛香", "蔥肉", "排隊"],
         moods: ["冷", "下雨", "外國", "夜市", "台味", "鹹", "飽", "平價"],
         desc: "貼在炭火甕壁烤熟的酥香餅皮，包裹黑胡椒醃肉與滿滿三星蔥，一口咬下肉汁四溢。"
@@ -247,38 +220,17 @@
         category: "熱食鹹食",
         price: 160,
         city: "高雄岡山",
-        lat: 22.7960,
-        lng: 120.2950,
         tags: ["濃郁", "大份量", "熱湯", "經典", "飽足"],
         moods: ["冷", "下雨", "餓", "湯", "熱", "外國", "豪華", "犒賞"],
         desc: "紅燒或清燉牛骨湯頭熬煮數小時，搭配燉到入口即化的牛腱肉與 Q 彈麵條，吃得過癮又暖身。"
       }
     ];
 
-    // 2. 初始化 Leaflet 地圖（已更換為不擋本機 file:// 的 CartoDB 圖資）
-    const map = L.map('map').setView([23.8, 120.9], 7);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 19
-    }).addTo(map);
-
-    const markers = {};
-    snacks.forEach(s => {
-      const m = L.marker([s.lat, s.lng]).addTo(map)
-        .bindPopup(`<b>${s.emoji} ${s.name}</b><br>代表地：${s.city}<br>參考價：NT$ ${s.price}`);
-      markers[s.id] = m;
-    });
-
-    function focusSnackOnMap(id) {
-      const snack = snacks.find(s => s.id === id);
-      if (!snack) return;
-      document.getElementById('map-section').scrollIntoView({ behavior: 'smooth' });
-      map.flyTo([snack.lat, snack.lng], 12, { duration: 1.2 });
-      setTimeout(() => markers[id].openPopup(), 900);
+    function getMapUrl(name, city) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(city + " " + name)}`;
     }
 
-    // 3. 渲染小吃卡片
+    // 2. 渲染小吃卡片
     function renderCards(filter = "全部") {
       const grid = document.getElementById("cardGrid");
       const list = filter === "全部" ? snacks : snacks.filter(s => s.category === filter);
@@ -296,9 +248,9 @@
               ${s.tags.map(t => `<span class="text-[11px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded">#${t}</span>`).join("")}
             </div>
           </div>
-          <button onclick="focusSnackOnMap(${s.id})" class="w-full py-2 text-xs font-bold rounded-xl bg-stone-100 hover:bg-orange-100 hover:text-orange-700 text-stone-700 transition">
-            📍 在地圖上查看
-          </button>
+          <a href="${getMapUrl(s.name, s.city)}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 text-xs font-bold rounded-xl bg-stone-100 hover:bg-orange-100 hover:text-orange-700 text-stone-700 transition">
+            📍 Google Maps 搜尋店家
+          </a>
         </article>
       `).join("");
     }
@@ -334,7 +286,7 @@
       getRecommendation();
     }
 
-    // 4. AI 推薦邏輯（符合 AGENTS.md 規範）
+    // 3. AI 推薦邏輯
     async function getRecommendation() {
       const prompt = document.getElementById("userPrompt").value.trim();
       const apiKey = apiKeyInput.value.trim();
@@ -353,14 +305,13 @@
       resultBox.classList.remove("hidden");
       resultContent.innerHTML = "<p class='text-stone-400'>正在根據你的情境挑選最適合的台灣小吃...</p>";
 
-      // 若有填入 Gemini API Key → 呼叫即時 API
       if (apiKey.startsWith("AIza")) {
         try {
           resultSource.textContent = "來源：Gemini 2.5 Flash 即時生成";
           const dbContext = snacks.map(s => `- ${s.name}（${s.category}，約 NT$${s.price}，代表地：${s.city}）：${s.desc}`).join("\n");
           const systemPrompt = `你是「台灣小吃圖鑑 AI 美食推薦官」。
 規則：
-1. 只能從以下資料庫清單中挑選 1 到 2 道最適合的小吃，不可捏造清單外的小吃或虚構店名。
+1. 只能從以下資料庫清單中挑選 1 到 2 道最適合的小吃，不可捏造清單外的小吃或虛構店名。
 2. 語氣親切、有溫度、帶點台灣味，總字數控制在 150 字以內。
 3. 必須明確說出「推薦小吃名稱」以及「為什麼適合使用者當下的情境」。
 
@@ -388,7 +339,6 @@ ${dbContext}
           resultContent.innerHTML = runOfflineMatch(prompt);
         }
       } else {
-        // 免 Key 離線展示模式（依關鍵字與預算智慧計分）
         resultSource.textContent = "來源：內建情境匹配展示模式（填入 Key 可啟用即時 AI）";
         await new Promise(r => setTimeout(r, 450));
         resultContent.innerHTML = runOfflineMatch(prompt);
@@ -432,9 +382,9 @@ ${dbContext}
             <p class="text-xs text-stone-600 mt-1">
               <strong>推薦理由：</strong>${reason}！${s.desc}
             </p>
-            <button onclick="focusSnackOnMap(${s.id})" class="mt-2 text-xs font-bold text-orange-600 hover:underline">
-              → 在地圖上查看「${s.name}」代表地
-            </button>
+            <a href="${getMapUrl(s.name, s.city)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-xs font-bold text-orange-600 hover:underline">
+              → 用 Google Maps 搜尋「${s.city} ${s.name}」
+            </a>
           </div>
         `;
       }).join("");
